@@ -434,7 +434,7 @@ def users():
 def user_scores(id):
     user = User.query.get_or_404(id)
     scores = Score.query.filter_by(user_id=user.id).order_by(Score.time_stamp.desc()).all()
-    return render_template('admin/user_scores.html', user=user, scores=scores)
+    return render_template('admin/user_scores.html', user=user, scores=scores, Quiz=Quiz)
 
 # User routes
 @user_bp.route('/dashboard')
