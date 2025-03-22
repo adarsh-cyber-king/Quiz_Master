@@ -66,76 +66,62 @@ export default function Sidebar() {
       >
         <div className="px-4 pb-2 text-xs text-gray-500 uppercase tracking-wider">Main</div>
         
-        <Link href="/dashboard">
-          <a className={cn(
+        <Link href="/dashboard" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/dashboard") || isActive("/") ? "bg-gray-800 text-white" : ""
           )}>
             <HomeIcon className="h-5 w-5 mr-3" />
             Dashboard
-          </a>
         </Link>
 
-        <Link href="/quizzes">
-          <a className={cn(
+        <Link href="/quizzes" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/quizzes") ? "bg-gray-800 text-white" : ""
           )}>
             <ClipboardIcon className="h-5 w-5 mr-3" />
             Quizzes
-          </a>
         </Link>
 
-        <Link href="/reports">
-          <a className={cn(
+        <Link href="/reports" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/reports") ? "bg-gray-800 text-white" : ""
           )}>
             <BarChart2Icon className="h-5 w-5 mr-3" />
             Reports
-          </a>
         </Link>
 
-        <Link href="/users">
-          <a className={cn(
+        <Link href="/users" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/users") ? "bg-gray-800 text-white" : ""
           )}>
             <UsersIcon className="h-5 w-5 mr-3" />
             Users
-          </a>
         </Link>
 
         <div className="px-4 py-2 mt-4 text-xs text-gray-500 uppercase tracking-wider">Management</div>
         
-        <Link href="/quizzes/create">
-          <a className={cn(
+        <Link href="/quizzes/create" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/quizzes/create") ? "bg-gray-800 text-white" : ""
           )}>
             <PlusIcon className="h-5 w-5 mr-3" />
             Create Quiz
-          </a>
         </Link>
 
-        <Link href="/performance">
-          <a className={cn(
+        <Link href="/performance" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/performance") ? "bg-gray-800 text-white" : ""
           )}>
             <ActivityIcon className="h-5 w-5 mr-3" />
             Performance
-          </a>
         </Link>
 
-        <Link href="/settings">
-          <a className={cn(
+        <Link href="/settings" className={cn(
             "flex items-center px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors rounded-md mb-1",
             isActive("/settings") ? "bg-gray-800 text-white" : ""
           )}>
             <SettingsIcon className="h-5 w-5 mr-3" />
             Settings
-          </a>
         </Link>
 
         <div className="mt-auto px-4 py-4 absolute bottom-0 left-0 right-0 border-t border-gray-800">
