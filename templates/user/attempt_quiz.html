@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - Quiz Master{% endblock %}
+
+{% block extra_css %}
+<style>
+    .question-count {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        border-radius: 50%;
+        background-color: #007bff;
+        color: white;
+        margin-right: 10px;
+    }
+    
+    .timer-wrapper {
+        position: sticky;
+        top: 70px;
+        z-index: 100;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="timer-wrapper mb-3">
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-clock me-2"></i>Time Remaining:
+            </h5>
+            <div id="quiz-timer" data-duration="{{ quiz.time_duration }}">
+                {{ quiz.time_duration }}:00
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">{{ quiz.title }}</h3>
+            <p class="mb-0">
+                <small>
+                    Chapter: {{ Chapter.query.get(quiz.chapter_id).name }} |
+                    Questions: {{ questions|length }} |
+                    Duration: {{ quiz.time_duration }} minutes
+                </small>
+            </p>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="" id="quizForm">
+                {{ form.hidden_tag() }}
+                
+                {% for question in questions %}
+                <div class="question-card p-3 mb-4">
+                    <h5 class="question-text mb-3">
+                        <span class="question-count">{{ loop.index }}</span>
+                        {{ question.question_text }}
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input option-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_option1" value="1" required>
+                            <label class="form-check-label option-label" for="q{{ question.id }}_option1">
+                                {{ question.option_1 }}
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input option-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_option2" value="2">
+                            <label class="form-check-label option-label" for="q{{ question.id }}_option2">
+                                {{ question.option_2 }}
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input option-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_option3" value="3">
+                            <label class="form-check-label option-label" for="q{{ question.id }}_option3">
+                                {{ question.option_3 }}
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input option-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_option4" value="4">
+                            <label class="form-check-label option-label" for="q{{ question.id }}_option4">
+                                {{ question.option_4 }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-lg btn-primary") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Submission Confirmation Modal -->
+<div class="modal fade" id="submitConfirmModal" tabindex="-1" aria-labelledby="submitConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="submitConfirmModalLabel">Confirm Submission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to submit your quiz?</p>
+                <div id="unanswered-warning" class="alert alert-warning d-none">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span id="unanswered-count"></span> questions are still unanswered.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Quiz</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmit">Submit Quiz</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Time's Up Modal -->
+<div class="modal fade" id="timeUpModal" tabindex="-1" aria-labelledby="timeUpModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="timeUpModalLabel">Time's Up!</h5>
+            </div>
+            <div class="modal-body">
+                <p>Your time has expired. Your quiz will be submitted automatically.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="timeUpSubmit">Submit Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Timer functionality
+        const timerElement = document.getElementById('quiz-timer');
+        const duration = parseInt(timerElement.getAttribute('data-duration'));
+        let timeLeft = duration * 60; // Convert to seconds
+        
+        const updateTimer = function() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            if (timeLeft <= 300) { // 5 minutes left
+                timerElement.classList.add('text-danger');
+                timerElement.classList.add('fw-bold');
+            }
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showTimeUpModal();
+            }
+            
+            timeLeft--;
+        };
+        
+        // Initialize timer
+        updateTimer();
+        const timerInterval = setInterval(updateTimer, 1000);
+        
+        // Form submission and confirmation
+        const quizForm = document.getElementById('quizForm');
+        const submitButton = quizForm.querySelector('button[type="submit"]');
+        const confirmSubmitButton = document.getElementById('confirmSubmit');
+        const timeUpSubmitButton = document.getElementById('timeUpSubmit');
+        
+        submitButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Check for unanswered questions
+            const totalQuestions = {{ questions|length }};
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const unansweredCount = totalQuestions - answeredQuestions;
+            
+            const unansweredWarning = document.getElementById('unanswered-warning');
+            const unansweredCountElement = document.getElementById('unanswered-count');
+            
+            if (unansweredCount > 0) {
+                unansweredWarning.classList.remove('d-none');
+                unansweredCountElement.textContent = unansweredCount;
+            } else {
+                unansweredWarning.classList.add('d-none');
+            }
+            
+            // Show confirmation modal
+            const modal = new bootstrap.Modal(document.getElementById('submitConfirmModal'));
+            modal.show();
+        });
+        
+        confirmSubmitButton.addEventListener('click', function() {
+            quizForm.submit();
+        });
+        
+        // Time's up functionality
+        function showTimeUpModal() {
+            const modal = new bootstrap.Modal(document.getElementById('timeUpModal'));
+            modal.show();
+        }
+        
+        timeUpSubmitButton.addEventListener('click', function() {
+            quizForm.submit();
+        });
+        
+        // Option label highlighting
+        const optionLabels = document.querySelectorAll('.option-label');
+        const optionInputs = document.querySelectorAll('.option-input');
+        
+        optionInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                // Remove highlight from all options in this question group
+                const questionName = this.name;
+                const questionOptions = document.querySelectorAll(`input[name="${questionName}"]`);
+                
+                questionOptions.forEach(option => {
+                    const label = option.nextElementSibling;
+                    label.classList.remove('bg-light');
+                });
+                
+                // Highlight selected option
+                if (this.checked) {
+                    const label = this.nextElementSibling;
+                    label.classList.add('bg-light');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Results - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">
+        <i class="fas fa-clipboard-check me-2"></i>Quiz Results
+    </h1>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">{{ quiz.title }}</h3>
+            <p class="mb-0">
+                <small>
+                    Chapter: {{ Chapter.query.get(quiz.chapter_id).name }} |
+                    Date Taken: {{ score.time_stamp.strftime('%d %b %Y, %H:%M') }}
+                </small>
+            </p>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <h5>Score</h5>
+                        {% set percentage = score.percentage() %}
+                        <div class="position-relative d-inline-block">
+                            <div class="progress rounded-circle" style="height: 150px; width: 150px;">
+                                <div class="progress-bar bg-{{ 'success' if percentage >= 70 else 'warning' if percentage >= 40 else 'danger' }}" 
+                                     role="progressbar" 
+                                     style="width: {{ percentage }}%;" 
+                                     aria-valuenow="{{ percentage }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100"></div>
+                            </div>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <h2 class="mb-0">{{ percentage }}%</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded mb-3">
+                                <h5>Total Questions</h5>
+                                <h3>{{ score.total_questions }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded mb-3 border-success bg-success bg-opacity-10">
+                                <h5>Correct Answers</h5>
+                                <h3>{{ score.total_scored }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded mb-3 border-danger bg-danger bg-opacity-10">
+                                <h5>Incorrect Answers</h5>
+                                <h3>{{ score.total_questions - score.total_scored }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 border rounded">
+                        <h5>Result</h5>
+                        {% if percentage >= 70 %}
+                            <div class="alert alert-success mb-0">
+                                <i class="fas fa-trophy me-2"></i>
+                                Excellent! You have passed with a high score.
+                            </div>
+                        {% elif percentage >= 40 %}
+                            <div class="alert alert-warning mb-0">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Good attempt! You have passed the quiz.
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger mb-0">
+                                <i class="fas fa-times-circle me-2"></i>
+                                You need to improve. Try again after studying more.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <h4 class="mb-3 mt-4">Question Analysis</h4>
+            
+            {% set user_answers = score.get_answers() %}
+            
+            {% for question in questions %}
+                {% set question_id = question.id|string %}
+                {% set user_answer = user_answers.get(question_id, 'Not answered')|int if user_answers.get(question_id, 'Not answered') != 'Not answered' else 'Not answered' %}
+                {% set is_correct = user_answer == question.correct_option %}
+                
+                <div class="card mb-3 {{ 'border-success' if is_correct else 'border-danger' }}">
+                    <div class="card-header {{ 'bg-success bg-opacity-10' if is_correct else 'bg-danger bg-opacity-10' }}">
+                        <h5 class="mb-0">
+                            <span class="badge {{ 'bg-success' if is_correct else 'bg-danger' }} me-2">
+                                {{ loop.index }}
+                            </span>
+                            {{ question.question_text }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <strong>Your Answer:</strong> 
+                                    {% if user_answer == 'Not answered' %}
+                                        <span class="text-danger">Not answered</span>
+                                    {% else %}
+                                        <span class="{{ 'text-success' if is_correct else 'text-danger wrong-answer' }}">
+                                            Option {{ user_answer }}: {{ question['option_' ~ user_answer] }}
+                                        </span>
+                                    {% endif %}
+                                </p>
+                                
+                                <p class="mb-0">
+                                    <strong>Correct Answer:</strong> 
+                                    <span class="text-success">
+                                        Option {{ question.correct_option }}: {{ question['option_' ~ question.correct_option] }}
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Options:</strong></p>
+                                <ol>
+                                    <li class="{{ 'text-success fw-bold' if question.correct_option == 1 else 'text-danger text-decoration-line-through' if user_answer == 1 else '' }}">
+                                        {{ question.option_1 }}
+                                    </li>
+                                    <li class="{{ 'text-success fw-bold' if question.correct_option == 2 else 'text-danger text-decoration-line-through' if user_answer == 2 else '' }}">
+                                        {{ question.option_2 }}
+                                    </li>
+                                    <li class="{{ 'text-success fw-bold' if question.correct_option == 3 else 'text-danger text-decoration-line-through' if user_answer == 3 else '' }}">
+                                        {{ question.option_3 }}
+                                    </li>
+                                    <li class="{{ 'text-success fw-bold' if question.correct_option == 4 else 'text-danger text-decoration-line-through' if user_answer == 4 else '' }}">
+                                        {{ question.option_4 }}
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            
+            <div class="text-center mt-4">
+                <a href="{{ url_for('user.user_dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-home me-2"></i>Back to Dashboard
+                </a>
+                <a href="{{ url_for('user.user_scores') }}" class="btn btn-info">
+                    <i class="fas fa-clipboard-list me-2"></i>View All Scores
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

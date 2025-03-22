@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">
+        <i class="fas fa-chart-line me-2"></i>Admin Dashboard
+    </h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-users"></i>
+                    <h2>{{ stats.total_users }}</h2>
+                    <p>Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-book"></i>
+                    <h2>{{ stats.total_subjects }}</h2>
+                    <p>Total Subjects</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-question-circle"></i>
+                    <h2>{{ stats.total_quizzes }}</h2>
+                    <p>Total Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-tasks"></i>
+                    <h2>{{ stats.total_questions }}</h2>
+                    <p>Total Questions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Top Quizzes by Attempts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="quizAttemptsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Quiz</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for score in stats.recent_scores %}
+                                <tr>
+                                    <td>{{ User.query.get(score.user_id).username }}</td>
+                                    <td>{{ Quiz.query.get(score.quiz_id).title }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if score.percentage() >= 70 else 'warning' if score.percentage() >= 40 else 'danger' }}">
+                                            {{ score.percentage() }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ score.time_stamp.strftime('%d %b %Y, %H:%M') }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No recent activity</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Recent Quizzes
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Chapter</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quiz in stats.recent_quizzes %}
+                                <tr>
+                                    <td>{{ quiz.title }}</td>
+                                    <td>{{ Chapter.query.get(quiz.chapter_id).name }}</td>
+                                    <td>{{ quiz.date_of_quiz.strftime('%d %b %Y') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin.questions', id=quiz.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-tasks"></i>
+                                        </a>
+                                        <a href="{{ url_for('admin.edit_quiz', id=quiz.id) }}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No quizzes created yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer text-end">
+                    <a href="{{ url_for('admin.quizzes') }}" class="btn btn-primary">View All Quizzes</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-star me-2"></i>Quiz Performance
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Quiz</th>
+                                    <th>Avg. Score</th>
+                                    <th>Attempts</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in stats.quiz_stats %}
+                                <tr>
+                                    <td>{{ stat.quiz.title }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-{{ 'success' if stat.avg_score >= 70 else 'warning' if stat.avg_score >= 40 else 'danger' }}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ stat.avg_score }}%;" 
+                                                 aria-valuenow="{{ stat.avg_score }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">{{ stat.avg_score }}%</div>
+                                        </div>
+                                    </td>
+                                    <td>{{ stat.attempts }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No quiz attempts yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Quiz attempts chart
+        const quizData = [
+            {% for stat in stats.quiz_stats %}
+                {
+                    quiz: "{{ stat.quiz.title }}",
+                    attempts: {{ stat.attempts }},
+                    avgScore: {{ stat.avg_score }}
+                },
+            {% endfor %}
+        ];
+        
+        if (quizData.length > 0 && document.getElementById('quizAttemptsChart')) {
+            const ctx = document.getElementById('quizAttemptsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: quizData.map(item => item.quiz),
+                    datasets: [{
+                        label: 'Attempts',
+                        data: quizData.map(item => item.attempts),
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Avg. Score (%)',
+                        data: quizData.map(item => item.avgScore),
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1,
+                        type: 'line',
+                        yAxisID: 'percentage'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Attempts'
+                            }
+                        },
+                        percentage: {
+                            beginAtZero: true,
+                            max: 100,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Score (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
