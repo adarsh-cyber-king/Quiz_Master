@@ -527,7 +527,7 @@ def results(score_id):
     
     user_answers = score.get_answers()
     
-    return render_template('user/results.html', score=score, quiz=quiz, questions=questions, user_answers=user_answers)
+    return render_template('user/results.html', score=score, quiz=quiz, questions=questions, user_answers=user_answers, Chapter=Chapter)
 
 @user_bp.route('/scores')
 @login_required
