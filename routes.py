@@ -533,7 +533,7 @@ def results(score_id):
 @login_required
 def user_scores():
     scores = Score.query.filter_by(user_id=current_user.id).order_by(Score.time_stamp.desc()).all()
-    return render_template('user/scores.html', scores=scores)
+    return render_template('user/scores.html', scores=scores, Quiz=Quiz)
 
 # API routes for AJAX requests
 @admin_bp.route('/api/subjects')
