@@ -443,7 +443,7 @@ def user_dashboard():
     from datetime import date
     stats = get_user_stats(current_user.id)
     subjects = Subject.query.all()
-    return render_template('user/dashboard.html', stats=stats, subjects=subjects, Chapter=Chapter, date=date)
+    return render_template('user/dashboard.html', stats=stats, subjects=subjects, Chapter=Chapter, Quiz=Quiz, date=date)
 
 @user_bp.route('/subjects/<int:subject_id>/chapters')
 @login_required
