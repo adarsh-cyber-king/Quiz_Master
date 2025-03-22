@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Quiz Results</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Score Summary</h5>
+                <div class="text-center">
+                    <h1 class="display-1">{{ score.total_scored }}/{{ score.total_questions }}</h1>
+                    <p class="lead">Percentage: {{ (score.total_scored / score.total_questions * 100)|round(2) }}%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Quiz Details</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Subject: {{ quiz.chapter.subject.name }}</li>
+                    <li class="list-group-item">Chapter: {{ quiz.chapter.name }}</li>
+                    <li class="list-group-item">Date: {{ score.time_stamp.strftime('%Y-%m-%d %H:%M') }}</li>
+                    <li class="list-group-item">Duration: {{ quiz.time_duration }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Question Review</h5>
+                {% for question in questions %}
+                <div class="mb-4">
+                    <p class="fw-bold">Question {{ loop.index }}: {{ question.question_text }}</p>
+                    <div class="ms-4">
+                        <p class="{% if question.correct_option == 1 %}text-success{% endif %} {% if user_answers[question.id] == '1' and question.correct_option != 1 %}text-danger{% endif %}">
+                            1. {{ question.option_1 }} {% if user_answers[question.id] == '1' %}(Your Answer){% endif %}
+                        </p>
+                        <p class="{% if question.correct_option == 2 %}text-success{% endif %} {% if user_answers[question.id] == '2' and question.correct_option != 2 %}text-danger{% endif %}">
+                            2. {{ question.option_2 }} {% if user_answers[question.id] == '2' %}(Your Answer){% endif %}
+                        </p>
+                        <p class="{% if question.correct_option == 3 %}text-success{% endif %} {% if user_answers[question.id] == '3' and question.correct_option != 3 %}text-danger{% endif %}">
+                            3. {{ question.option_3 }} {% if user_answers[question.id] == '3' %}(Your Answer){% endif %}
+                        </p>
+                        <p class="{% if question.correct_option == 4 %}text-success{% endif %} {% if user_answers[question.id] == '4' and question.correct_option != 4 %}text-danger{% endif %}">
+                            4. {{ question.option_4 }} {% if user_answers[question.id] == '4' %}(Your Answer){% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
