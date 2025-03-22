@@ -511,7 +511,7 @@ def attempt_quiz(quiz_id):
         flash('Quiz submitted successfully!', 'success')
         return redirect(url_for('user.results', score_id=score.id))
     
-    return render_template('user/attempt_quiz.html', quiz=quiz, questions=questions, form=form)
+    return render_template('user/attempt_quiz.html', quiz=quiz, questions=questions, form=form, Chapter=Chapter)
 
 @user_bp.route('/results/<int:score_id>')
 @login_required
