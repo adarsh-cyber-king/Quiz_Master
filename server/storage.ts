@@ -416,10 +416,10 @@ export class MemStorage implements IStorage {
   private seedData() {
     // Seed users
     const adminUser: InsertUser = {
-      username: "admin",
-      password: "admin123",
-      name: "Alex Johnson",
-      email: "alex@quizmaster.com",
+      username: "quizmaster_admin",
+      password: "SecureAdminPassword123!",
+      name: "Quiz Master Admin",
+      email: "admin@quizmaster.com",
       role: "administrator",
       avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
     };

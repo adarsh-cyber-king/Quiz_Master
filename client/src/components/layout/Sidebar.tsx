@@ -127,12 +127,12 @@ export default function Sidebar() {
         <div className="mt-auto px-4 py-4 absolute bottom-0 left-0 right-0 border-t border-gray-800">
           <div className="flex items-center">
             <UserAvatar 
-              name="Alex Johnson" 
+              name="Quiz Master Admin" 
               src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" 
               size="sm" 
             />
             <div className="ml-3">
-              <p className="text-sm font-medium text-white">Alex Johnson</p>
+              <p className="text-sm font-medium text-white">Quiz Master Admin</p>
               <p className="text-xs text-gray-400">Administrator</p>
             </div>
           </div>
