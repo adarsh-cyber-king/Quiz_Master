@@ -69,10 +69,20 @@ export default function Users() {
   
   const createUserMutation = useMutation({
     mutationFn: async (userData: InsertUser) => {
-      return await apiRequest('/api/users', {
+      const response = await fetch('/api/users', {
         method: 'POST',
-        data: userData
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(userData)
       });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create user");
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       toast({
@@ -148,19 +158,58 @@ export default function Users() {
                       <Label htmlFor="name" className="text-right">
                         Name
                       </Label>
-                      <Input id="name" className="col-span-3" />
+                      <Input 
+                        id="name" 
+                        className="col-span-3" 
+                        value={newUser.name}
+                        onChange={(e) => setNewUser({...newUser, name: e.target.value})}
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="username" className="text-right">
+                        Username
+                      </Label>
+                      <Input 
+                        id="username" 
+                        className="col-span-3" 
+                        value={newUser.username}
+                        onChange={(e) => setNewUser({...newUser, username: e.target.value})}
+                      />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="email" className="text-right">
                         Email
                       </Label>
-                      <Input id="email" type="email" className="col-span-3" />
+                      <Input 
+                        id="email" 
+                        type="email" 
+                        className="col-span-3" 
+                        value={newUser.email}
+                        onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="password" className="text-right">
+                        Password
+                      </Label>
+                      <Input 
+                        id="password" 
+                        type="password" 
+                        className="col-span-3" 
+                        value={newUser.password}
+                        onChange={(e) => setNewUser({...newUser, password: e.target.value})}
+                      />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="role" className="text-right">
                         Role
                       </Label>
-                      <select id="role" className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background">
+                      <select 
+                        id="role" 
+                        className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                        value={newUser.role}
+                        onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+                      >
                         <option value="student">Student</option>
                         <option value="teacher">Teacher</option>
                         <option value="administrator">Administrator</option>
@@ -168,7 +217,37 @@ export default function Users() {
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button type="submit">Add User</Button>
+                    <Button 
+                      type="button" 
+                      onClick={() => {
+                        if (!newUser.name || !newUser.username || !newUser.email || !newUser.password) {
+                          toast({ 
+                            title: "Incomplete form",
+                            description: "Please fill in all required fields",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+                        createUserMutation.mutate({
+                          name: newUser.name,
+                          username: newUser.username,
+                          email: newUser.email,
+                          password: newUser.password,
+                          role: newUser.role,
+                          avatarUrl: null
+                        });
+                      }}
+                      disabled={createUserMutation.isPending}
+                    >
+                      {createUserMutation.isPending ? (
+                        <>
+                          <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                          Creating...
+                        </>
+                      ) : (
+                        'Add User'
+                      )}
+                    </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
