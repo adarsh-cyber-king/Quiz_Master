@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User } from "@shared/schema";
+import { User, InsertUser } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import UserAvatar from "@/components/common/UserAvatar";
@@ -18,7 +18,8 @@ import {
   TrashIcon, 
   MoreHorizontalIcon,
   MailIcon,
-  UserIcon
+  UserIcon,
+  Loader2Icon
 } from "lucide-react";
 import { 
   DropdownMenu,
@@ -31,12 +32,28 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { formatDistanceToNow } from "date-fns";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Users() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [role, setRole] = useState("all");
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
+  const [newUser, setNewUser] = useState<{
+    name: string;
+    username: string;
+    email: string;
+    password: string;
+    role: string;
+  }>({
+    name: "",
+    username: "",
+    email: "",
+    password: "",
+    role: "student"
+  });
+  
+  const queryClient = useQueryClient();
 
   const { data: users, isLoading, error } = useQuery<User[]>({
     queryKey: ['/api/users'],
@@ -45,6 +62,40 @@ export default function Users() {
       toast({
         title: "Error loading users",
         description: "There was a problem fetching the user list.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  const createUserMutation = useMutation({
+    mutationFn: async (userData: InsertUser) => {
+      return await apiRequest('/api/users', {
+        method: 'POST',
+        data: userData
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "User created",
+        description: `${newUser.name} has been added successfully.`,
+      });
+      // Reset form and close dialog
+      setNewUser({
+        name: "",
+        username: "",
+        email: "",
+        password: "",
+        role: "student"
+      });
+      setIsAddUserOpen(false);
+      
+      // Refresh the users list
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to create user",
+        description: error.message || "There was an error creating the user.",
         variant: "destructive"
       });
     }
