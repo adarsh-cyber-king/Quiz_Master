@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Quizzes - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">
+        <i class="fas fa-question-circle me-2"></i>Manage Quizzes
+    </h1>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quiz List</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if quizzes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Chapter</th>
+                                    <th>Date</th>
+                                    <th>Duration</th>
+                                    <th>Questions</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quiz in quizzes %}
+                                <tr>
+                                    <td>{{ quiz.title }}</td>
+                                    <td>
+                                        {% set chapter = Chapter.query.get(quiz.chapter_id) %}
+                                        {{ chapter.name }}
+                                        <small class="text-muted d-block">
+                                            {{ Subject.query.get(chapter.subject_id).name }}
+                                        </small>
+                                    </td>
+                                    <td>{{ quiz.date_of_quiz.strftime('%d %b %Y') }}</td>
+                                    <td>{{ quiz.time_duration }} min</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if quiz.questions|length > 0 else 'danger' }}">
+                                            {{ quiz.questions|length }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.questions', id=quiz.id) }}" class="btn btn-sm btn-primary" title="Manage Questions">
+                                            <i class="fas fa-tasks"></i>
+                                        </a>
+                                        <a href="{{ url_for('admin.edit_quiz', id=quiz.id) }}" class="btn btn-sm btn-info" title="Edit Quiz">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ quiz.id }}" title="Delete Quiz">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        
+                                        <!-- Delete Confirmation Modal -->
+                                        <div class="modal fade" id="deleteModal{{ quiz.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ quiz.id }}" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="deleteModalLabel{{ quiz.id }}">Confirm Deletion</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Are you sure you want to delete <strong>{{ quiz.title }}</strong>?</p>
+                                                        <p class="text-danger">This will also delete all questions and scores associated with this quiz.</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <form action="{{ url_for('admin.delete_quiz', id=quiz.id) }}" method="POST" class="d-inline">
+                                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-4">
+                        <p class="mb-0">No quizzes added yet. Create your first quiz using the form.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Add New Quiz</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else ""), placeholder="Enter quiz title") }}
+                            {% for error in form.title.errors %}
+                                <div class="invalid-feedback">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.chapter_id.label(class="form-label") }}
+                            {{ form.chapter_id(class="form-select" + (" is-invalid" if form.chapter_id.errors else "")) }}
+                            {% for error in form.chapter_id.errors %}
+                                <div class="invalid-feedback">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.date_of_quiz.label(class="form-label") }}
+                            {{ form.date_of_quiz(class="form-control" + (" is-invalid" if form.date_of_quiz.errors else ""), type="date") }}
+                            {% for error in form.date_of_quiz.errors %}
+                                <div class="invalid-feedback">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.time_duration.label(class="form-label") }}
+                            {{ form.time_duration(class="form-control" + (" is-invalid" if form.time_duration.errors else ""), type="number", min="1", max="180") }}
+                            {% for error in form.time_duration.errors %}
+                                <div class="invalid-feedback">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                            <div class="form-text">Duration in minutes (1-180)</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.remarks.label(class="form-label") }}
+                            {{ form.remarks(class="form-control" + (" is-invalid" if form.remarks.errors else ""), rows="3", placeholder="Enter any remarks for this quiz") }}
+                            {% for error in form.remarks.errors %}
+                                <div class="invalid-feedback">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
