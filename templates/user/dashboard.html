@@ -124,7 +124,7 @@
                     </h5>
                 </div>
                 <div class="card-body p-0">
-                    {% set subjects = Subject.query.all() %}
+                    {# Subjects are now passed from the route #}
                     {% if subjects %}
                         <div class="list-group list-group-flush">
                             {% for subject in subjects %}
