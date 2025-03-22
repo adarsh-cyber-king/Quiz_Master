@@ -1,7 +1,8 @@
-from app import db
+from datetime import datetime, timedelta
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+import json
+from app import db
 
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -13,10 +14,10 @@ class User(UserMixin, db.Model):
     dob = db.Column(db.Date)
     is_admin = db.Column(db.Boolean, default=False)
     scores = db.relationship('Score', backref='user', lazy=True)
-
+    
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
-
+        
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
     
@@ -29,7 +30,7 @@ class Subject(db.Model):
     description = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     chapters = db.relationship('Chapter', backref='subject', lazy=True, cascade="all, delete-orphan")
-
+    
     def __repr__(self):
         return f'<Subject {self.name}>'
 
@@ -40,7 +41,7 @@ class Chapter(db.Model):
     subject_id = db.Column(db.Integer, db.ForeignKey('subject.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     quizzes = db.relationship('Quiz', backref='chapter', lazy=True, cascade="all, delete-orphan")
-
+    
     def __repr__(self):
         return f'<Chapter {self.name}>'
 
@@ -54,7 +55,7 @@ class Quiz(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     questions = db.relationship('Question', backref='quiz', lazy=True, cascade="all, delete-orphan")
     scores = db.relationship('Score', backref='quiz', lazy=True, cascade="all, delete-orphan")
-
+    
     def __repr__(self):
         return f'<Quiz {self.title}>'
 
@@ -68,9 +69,9 @@ class Question(db.Model):
     option_4 = db.Column(db.String(256), nullable=False)
     correct_option = db.Column(db.Integer, nullable=False)  # 1, 2, 3, or 4
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
+    
     def __repr__(self):
-        return f'<Question {self.id} for Quiz {self.quiz_id}>'
+        return f'<Question {self.id}>'
 
 class Score(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -80,10 +81,21 @@ class Score(db.Model):
     total_scored = db.Column(db.Integer, nullable=False)
     total_questions = db.Column(db.Integer, nullable=False)
     answers = db.Column(db.Text)  # JSON string to store user's answers
-
-    @property
+    
     def percentage(self):
-        return round((self.total_scored / self.total_questions) * 100) if self.total_questions > 0 else 0
-
+        if self.total_questions == 0:
+            return 0
+        return round((self.total_scored / self.total_questions) * 100, 2)
+    
+    def get_answers(self):
+        """Returns the user's answers as a dictionary"""
+        if not self.answers:
+            return {}
+        return json.loads(self.answers)
+    
+    def set_answers(self, answers_dict):
+        """Stores the user's answers as a JSON string"""
+        self.answers = json.dumps(answers_dict)
+    
     def __repr__(self):
         return f'<Score {self.id} - User {self.user_id} Quiz {self.quiz_id}>'

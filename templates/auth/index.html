@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">Welcome to Quiz Master</h1>
+            <p class="lead mb-4">
+                Prepare for your exams with our interactive quizzes across multiple subjects.
+                Track your progress, improve your scores, and master your coursework.
+            </p>
+            <div class="d-grid gap-2 d-md-flex">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-chart-line me-2"></i>Admin Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('user.user_dashboard') }}" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-home me-2"></i>My Dashboard
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4 me-md-2">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i>Register
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6 d-none d-lg-block">
+            <div class="text-center">
+                <i class="fas fa-graduation-cap" style="font-size: 250px; color: rgba(0, 123, 255, 0.1);"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-5 pt-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center p-4">
+                <i class="fas fa-book mb-3" style="font-size: 3rem; color: #007bff;"></i>
+                <h3>Multiple Subjects</h3>
+                <p class="text-muted">Access quizzes from various subjects and fields of study.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center p-4">
+                <i class="fas fa-chart-bar mb-3" style="font-size: 3rem; color: #28a745;"></i>
+                <h3>Track Progress</h3>
+                <p class="text-muted">Monitor your performance with detailed analytics and charts.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center p-4">
+                <i class="fas fa-clock mb-3" style="font-size: 3rem; color: #dc3545;"></i>
+                <h3>Timed Quizzes</h3>
+                <p class="text-muted">Test your knowledge under exam-like conditions with timed quizzes.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

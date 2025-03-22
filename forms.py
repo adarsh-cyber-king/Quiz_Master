@@ -1,9 +1,8 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, BooleanField, TextAreaField, DateField
-from wtforms import IntegerField, SelectField, RadioField, HiddenField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError, Optional
+from wtforms import StringField, TextAreaField, PasswordField, SubmitField, BooleanField, SelectField, DateField, IntegerField, RadioField
+from wtforms.validators import DataRequired, Email, Length, EqualTo, Optional, ValidationError
+from datetime import date, datetime, timedelta
 from models import User
-from datetime import date
 
 class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
@@ -22,20 +21,25 @@ class RegistrationForm(FlaskForm):
         'Confirm Password', validators=[DataRequired(), EqualTo('password')]
     )
     submit = SubmitField('Register')
-
+    
     def validate_email(self, email):
         user = User.query.filter_by(email=email.data).first()
         if user:
-            raise ValidationError('Email already registered. Please use a different email.')
-
+            raise ValidationError('That email is already registered. Please use a different one.')
+    
     def validate_username(self, username):
         user = User.query.filter_by(username=username.data).first()
         if user:
-            raise ValidationError('Username already taken. Please use a different username.')
+            raise ValidationError('That username is already taken. Please choose a different one.')
     
     def validate_dob(self, dob):
-        if dob.data and dob.data > date.today():
-            raise ValidationError('Date of birth cannot be in the future.')
+        if dob.data:
+            today = date.today()
+            age = today.year - dob.data.year - ((today.month, today.day) < (dob.data.month, dob.data.day))
+            if age < 16:
+                raise ValidationError('You must be at least 16 years old to register.')
+            if age > 100:
+                raise ValidationError('Please enter a valid date of birth.')
 
 class SubjectForm(FlaskForm):
     name = StringField('Subject Name', validators=[DataRequired(), Length(max=120)])
@@ -61,8 +65,10 @@ class QuizForm(FlaskForm):
             raise ValidationError('Quiz date cannot be in the past.')
     
     def validate_time_duration(self, time_duration):
-        if time_duration.data <= 0:
-            raise ValidationError('Duration must be greater than 0 minutes.')
+        if time_duration.data < 1:
+            raise ValidationError('Quiz duration must be at least 1 minute.')
+        if time_duration.data > 180:
+            raise ValidationError('Quiz duration cannot exceed 3 hours (180 minutes).')
 
 class QuestionForm(FlaskForm):
     question_text = TextAreaField('Question', validators=[DataRequired()])
