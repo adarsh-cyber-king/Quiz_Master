@@ -129,7 +129,7 @@
                                 {% for quiz in stats.recent_quizzes %}
                                 <tr>
                                     <td>{{ quiz.title }}</td>
-                                    <td>{{ Chapter.query.get(quiz.chapter_id).name }}</td>
+                                    <td>{{ quiz.chapter.name }}</td>
                                     <td>{{ quiz.date_of_quiz.strftime('%d %b %Y') }}</td>
                                     <td>
                                         <a href="{{ url_for('admin.questions', id=quiz.id) }}" class="btn btn-sm btn-primary">

@@ -193,7 +193,7 @@ def logout():
 @admin_required
 def dashboard():
     stats = get_dashboard_stats()
-    return render_template('admin/dashboard.html', stats=stats)
+    return render_template('admin/dashboard.html', stats=stats, Chapter=Chapter)
 
 @admin_bp.route('/subjects', methods=['GET', 'POST'])
 @login_required
