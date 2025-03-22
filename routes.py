@@ -361,6 +361,7 @@ def delete_quiz(id):
 @admin_required
 def questions(id):
     quiz = Quiz.query.get_or_404(id)
+    chapter = Chapter.query.get(quiz.chapter_id)
     form = QuestionForm()
     
     if form.validate_on_submit():
@@ -379,7 +380,7 @@ def questions(id):
         return redirect(url_for('admin.questions', id=quiz.id))
     
     questions = Question.query.filter_by(quiz_id=quiz.id).all()
-    return render_template('admin/questions.html', quiz=quiz, questions=questions, form=form)
+    return render_template('admin/questions.html', quiz=quiz, questions=questions, form=form, chapter=chapter)
 
 @admin_bp.route('/questions/<int:id>/edit', methods=['GET', 'POST'])
 @login_required

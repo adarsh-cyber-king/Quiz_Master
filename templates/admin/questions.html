@@ -13,7 +13,7 @@
             <h3 class="mb-0">{{ quiz.title }}</h3>
             <p class="mb-0">
                 <small>
-                    Chapter: {{ Chapter.query.get(quiz.chapter_id).name }} |
+                    Chapter: {{ chapter.name }} |
                     Date: {{ quiz.date_of_quiz.strftime('%d %b %Y') }} |
                     Duration: {{ quiz.time_duration }} minutes
                 </small>
