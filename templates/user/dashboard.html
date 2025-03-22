@@ -158,7 +158,7 @@
                                     <h6 class="mb-1">{{ quiz.title }}</h6>
                                     <small>{{ quiz.date_of_quiz.strftime('%d %b %Y') }}</small>
                                 </div>
-                                <p class="mb-1 text-muted">{{ Chapter.query.get(quiz.chapter_id).name }}</p>
+                                <p class="mb-1 text-muted">{{ Chapter.query.get(quiz.chapter_id).name if quiz.chapter_id else 'No Chapter' }}</p>
                                 {% if quiz.date_of_quiz <= date.today() %}
                                 <a href="{{ url_for('user.attempt_quiz', quiz_id=quiz.id) }}" class="btn btn-sm btn-primary mt-2">
                                     <i class="fas fa-pencil-alt me-1"></i>Take Quiz

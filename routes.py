@@ -442,7 +442,7 @@ def user_scores(id):
 def user_dashboard():
     stats = get_user_stats(current_user.id)
     subjects = Subject.query.all()
-    return render_template('user/dashboard.html', stats=stats, subjects=subjects)
+    return render_template('user/dashboard.html', stats=stats, subjects=subjects, Chapter=Chapter)
 
 @user_bp.route('/subjects/<int:subject_id>/chapters')
 @login_required
