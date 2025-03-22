@@ -31,7 +31,7 @@
                                 {% for chapter in chapters %}
                                 <tr>
                                     <td>{{ chapter.name }}</td>
-                                    <td>{{ Subject.query.get(chapter.subject_id).name }}</td>
+                                    <td>{{ chapter.subject.name }}</td>
                                     <td>
                                         {% if chapter.description %}
                                             {{ chapter.description|truncate(70) }}
