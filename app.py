@@ -15,37 +15,88 @@ login_manager = LoginManager()
 
 def create_app():
     app = Flask(__name__)
-    
+
     # Configure Secret Key and Database
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///quiz_master.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    
+
     # Initialize extensions
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
-    
+
     # Configure Login Manager
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'info'
-    
+
     from models import User
-    
+
     @login_manager.user_loader
     def load_user(user_id):
         return User.query.get(int(user_id))
-    
+
     # Register Blueprints
     from routes import auth_bp, admin_bp, user_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(user_bp)
-    
-    # Create database if it doesn't exist
+
+    # Custom template not found handler
+    from jinja2 import TemplateNotFound
+    import os
+
+    @app.errorhandler(TemplateNotFound)
+    def handle_template_not_found(error):
+        template_path = os.path.join('templates', str(error.name))
+        os.makedirs(os.path.dirname(template_path), exist_ok=True)
+
+        # Create basic template extending base.html
+        with open(template_path, 'w') as f:
+            f.write("""{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-4">{{ title|default('Page Title') }}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} mb-4">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Auto-generated form -->
+    {% if form %}
+        <form method="POST" class="max-w-md">
+            {{ form.csrf_token }}
+            {% for field in form if field.name != 'csrf_token' %}
+                <div class="mb-4">
+                    {{ field.label(class="block text-gray-700 text-sm font-bold mb-2") }}
+                    {{ field(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight") }}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <p class="text-red-500 text-xs italic">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                Submit
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}""")
+
+        # Reload the template
+        return app.jinja_env.get_template(error.name)
+
     with app.app_context():
+        # Import models and create tables
+        from models import User, Subject, Chapter, Quiz, Question, Score
         db.create_all()
-        
+
         # Create an admin user if none exists
         if not User.query.filter_by(is_admin=True).first():
             from models import User
@@ -58,5 +109,5 @@ def create_app():
             admin.set_password('admin123')
             db.session.add(admin)
             db.session.commit()
-    
+
     return app
