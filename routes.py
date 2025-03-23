@@ -193,7 +193,7 @@ def logout():
 @admin_required
 def dashboard():
     stats = get_dashboard_stats()
-    return render_template('admin/dashboard.html', stats=stats, Chapter=Chapter, User=User, Quiz=Quiz)
+    return render_template('admin/dashboard.html', stats=stats, Chapter=Chapter, User=User, Quiz=Quiz, Subject=Subject)
 
 @admin_bp.route('/subjects', methods=['GET', 'POST'])
 @login_required
@@ -259,7 +259,7 @@ def chapters():
         return redirect(url_for('admin.chapters'))
     
     chapters = Chapter.query.order_by(Chapter.name).all()
-    return render_template('admin/chapters.html', chapters=chapters, form=form)
+    return render_template('admin/chapters.html', chapters=chapters, form=form, Subject=Subject, Chapter=Chapter)
 
 @admin_bp.route('/chapters/<int:id>/edit', methods=['GET', 'POST'])
 @login_required
@@ -316,7 +316,7 @@ def quizzes():
         return redirect(url_for('admin.quizzes'))
     
     quizzes = Quiz.query.order_by(Quiz.date_of_quiz.desc()).all()
-    return render_template('admin/quizzes.html', quizzes=quizzes, form=form)
+    return render_template('admin/quizzes.html', quizzes=quizzes, form=form, Chapter=Chapter, Subject=Subject, Quiz=Quiz)
 
 @admin_bp.route('/quizzes/<int:id>/edit', methods=['GET', 'POST'])
 @login_required
@@ -450,7 +450,7 @@ def user_dashboard():
 def subject_chapters(subject_id):
     subject = Subject.query.get_or_404(subject_id)
     chapters = Chapter.query.filter_by(subject_id=subject_id).order_by(Chapter.name).all()
-    return render_template('user/chapters.html', subject=subject, chapters=chapters)
+    return render_template('user/chapters.html', subject=subject, chapters=chapters, Quiz=Quiz, Chapter=Chapter)
 
 @user_bp.route('/chapters/<int:chapter_id>/quizzes')
 @login_required
