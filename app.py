@@ -1,5 +1,6 @@
 import os
-from flask import Flask
+import logging
+from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
@@ -44,7 +45,7 @@ def create_app():
 
     # Custom template not found handler
     from jinja2 import TemplateNotFound
-    import os
+    
 
     @app.errorhandler(TemplateNotFound)
     def handle_template_not_found(error):
@@ -109,5 +110,27 @@ def create_app():
             admin.set_password('admin123')
             db.session.add(admin)
             db.session.commit()
+
+    # Configure logging
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
+    # Error handlers
+    @app.errorhandler(404)
+    def not_found_error(error):
+        logger.error(f"Page not found: {error}")
+        return render_template('error.html', error=404, message="Page not found"), 404
+
+    @app.errorhandler(500)
+    def internal_error(error):
+        db.session.rollback()
+        logger.error(f"Server error: {error}")
+        return render_template('error.html', error=500, message="Internal server error"), 500
+
+    @app.errorhandler(Exception)
+    def unhandled_exception(error):
+        db.session.rollback()
+        logger.error(f"Unhandled exception: {error}")
+        return render_template('error.html', error=500, message="An unexpected error occurred"), 500
 
     return app

@@ -44,6 +44,14 @@ mode = "parallel"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
+args = "export FLASK_APP=main.py"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "export FLASK_ENV=development"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
 args = "python main.py"
 
 [[ports]]
