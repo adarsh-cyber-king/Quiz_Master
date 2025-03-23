@@ -2,9 +2,39 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container text-center py-5">
-    <h1 class="display-1">{{ error }}</h1>
-    <p class="lead">{{ message }}</p>
-    <a href="{{ url_for('user_bp.dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-md mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="p-6">
+            <div class="text-center">
+                <h1 class="text-6xl font-bold text-red-500 mb-4">{{ error }}</h1>
+                <p class="text-xl text-gray-600 mb-6">{{ message }}</p>
+                
+                {% if error == 404 %}
+                <p class="text-gray-500 mb-6">The page you're looking for doesn't exist or has been moved.</p>
+                {% elif error == 403 %}
+                <p class="text-gray-500 mb-6">You don't have permission to access this resource.</p>
+                {% elif error == 500 %}
+                <p class="text-gray-500 mb-6">Something went wrong on our end. Please try again later.</p>
+                {% endif %}
+                
+                <div class="flex justify-center space-x-4">
+                    <a href="{{ url_for('auth.index') }}" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded">
+                        Go Home
+                    </a>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded">
+                            Dashboard
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('user.user_dashboard') }}" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded">
+                            Dashboard
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

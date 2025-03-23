@@ -1,9 +1,12 @@
 import os
 import logging
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.exceptions import HTTPException
+import traceback
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase
 
 class Base(DeclarativeBase):
@@ -97,6 +100,41 @@ def create_app():
         # Import models and create tables
         from models import User, Subject, Chapter, Quiz, Question, Score
         db.create_all()
+
+        # Register error handlers
+        @app.errorhandler(404)
+        def not_found_error(error):
+            if request.is_json:
+                return jsonify({"error": "Resource not found"}), 404
+            return render_template('error.html', error=404, message="Page not found"), 404
+
+        @app.errorhandler(403)
+        def forbidden_error(error):
+            if request.is_json:
+                return jsonify({"error": "Access forbidden"}), 403
+            return render_template('error.html', error=403, message="Access forbidden"), 403
+
+        @app.errorhandler(500)
+        def internal_error(error):
+            db.session.rollback()
+            if request.is_json:
+                return jsonify({"error": "Internal server error"}), 500
+            return render_template('error.html', error=500, message="Internal server error"), 500
+
+        @app.errorhandler(SQLAlchemyError)
+        def database_error(error):
+            db.session.rollback()
+            app.logger.error(f"Database error: {str(error)}\n{traceback.format_exc()}")
+            if request.is_json:
+                return jsonify({"error": "Database error occurred"}), 500
+            return render_template('error.html', error=500, message="Database error occurred"), 500
+
+        @app.errorhandler(Exception)
+        def unhandled_exception(error):
+            app.logger.error(f"Unhandled exception: {str(error)}\n{traceback.format_exc()}")
+            if request.is_json:
+                return jsonify({"error": "An unexpected error occurred"}), 500
+            return render_template('error.html', error=500, message="An unexpected error occurred"), 500
 
         # Create an admin user if none exists
         if not User.query.filter_by(is_admin=True).first():
