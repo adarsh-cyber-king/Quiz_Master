@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-4">{{ title|default('Page Title') }}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} mb-4">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Auto-generated form -->
+    {% if form %}
+        <form method="POST" class="max-w-md">
+            {{ form.csrf_token }}
+            {% for field in form if field.name != 'csrf_token' %}
+                <div class="mb-4">
+                    {{ field.label(class="block text-gray-700 text-sm font-bold mb-2") }}
+                    {{ field(class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight") }}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <p class="text-red-500 text-xs italic">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                Submit
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}
